@@ -5,19 +5,19 @@
       "Sid": "ReadInputLogs",
       "Effect": "Allow",
       "Action": "s3:GetObject",
-      "Resource": "REPLACEME_/*"
+      "Resource": "arn:aws:s3:::<YOUR_INPUT_BUCKET>/*"
     },
     {
       "Sid": "WriteFindings",
       "Effect": "Allow",
       "Action": "dynamodb:PutItem",
-      "Resource": "REPLACEME_"
+      "Resource": "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/<YOUR_TABLE>"
     },
     {
       "Sid": "CreateOwnLogGroup",
       "Effect": "Allow",
       "Action": "logs:CreateLogGroup",
-      "Resource": "REPLACEME_:*"
+      "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/<YOUR_FUNCTION>:*"
     },
     {
       "Sid": "WriteOwnLogStreams",
@@ -26,7 +26,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "REPLACEME_:*"
+      "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/<YOUR_FUNCTION>:*"
     }
   ]
 }
