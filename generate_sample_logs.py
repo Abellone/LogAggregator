@@ -3,19 +3,16 @@
 generate_sample_logs.py
 
 Creates a realistic-looking Linux auth.log sample for testing the
-S3 -> Lambda failed-login pipeline. Every IP comes from the RFC 5737
-documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24),
-so nothing in the output is a real address -- safe to commit to a
-public repo, and a nice professional touch to mention in the README.
+S3 -> Lambda failed-login pipeline. All IP addresses come from the 
+RFC 5737 documentation ranges, so no real hosts appear in the output.
 
 Usage:
     python generate_sample_logs.py                    # 250 lines -> sample_auth.log
     python generate_sample_logs.py --lines 400 --seed 7
     python generate_sample_logs.py --out fresh_auth.log --seed 99
 
-The script prints a ground-truth summary (failed-login lines written,
-per attacker IP). Your parser's output should match those numbers
-exactly -- that IS your local test.
+The script prints a ground-truth summary of failed-login counts per IP, so parser 
+output can be verified against known values.
 """
 
 import argparse
@@ -23,7 +20,7 @@ import datetime as dt
 import random
 
 HOST = "web-01"
-LEGIT_USERS = ["matt", "deploy"]
+LEGIT_USERS = ["jdoe", "svc-deploy"]
 INVALID_USERS = ["admin", "test", "oracle", "postgres", "pi", "guest", "ftpuser", "ubnt"]
 ATTACKER_IPS = [
     "203.0.113.45", "203.0.113.77", "203.0.113.102",
@@ -80,8 +77,8 @@ def main() -> None:
                 f"user root {ip} port {rng.randint(30000, 64000)} [preauth]"
             )
         elif roll < 0.72:
-            # Pre-auth noise that is NOT a failed password.
-            # Your regex must ignore all of these.
+            # Pre-auth noise: no failed-password event on these lines,
+            # so they should not be counted.
             ip = rng.choice(ATTACKER_IPS)
             port = rng.randint(30000, 64000)
             lines.append(rng.choice([
@@ -115,7 +112,7 @@ def main() -> None:
     print(f"Ground truth: {total_failed} failed-login lines")
     for ip, count in sorted(failed_by_ip.items(), key=lambda x: -x[1]):
         print(f"  {ip:<16} {count}")
-    print("\nYour parser should find exactly these numbers.")
+    print("\nParser output should match these counts.")
 
 
 if __name__ == "__main__":
